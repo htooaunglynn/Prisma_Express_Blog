@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - NewsHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Merriweather', serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-900 text-white p-6">
+            <div class="text-2xl font-bold mb-8">
+                <span class="text-green-400">News</span>Hub
+            </div>
+            <nav class="space-y-2">
+                <a href="/posts" class="block px-4 py-2 rounded hover:bg-gray-800 transition">My Posts</a>
+                <a href="/posts/create" class="block px-4 py-2 rounded hover:bg-gray-800 transition">Create Post</a>
+                <a href="/profile" class="block px-4 py-2 rounded bg-green-700">My Profile</a>
+                <a href="/" class="block px-4 py-2 rounded hover:bg-gray-800 transition mt-8 border-t border-gray-700 pt-4">Back to Home</a>
+                <a href="/auth/logout" class="block px-4 py-2 rounded hover:bg-red-700 transition text-red-300">Logout</a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <!-- Header -->
+            <div class="bg-white border-b border-gray-200 p-6">
+                <h1 class="text-3xl font-bold">My Profile</h1>
+                <p class="text-gray-600 mt-2">Manage your account settings and personal information</p>
+            </div>
+
+            <!-- Content -->
+            <div class="p-8">
+                <!-- Profile Section -->
+                <div class="bg-white rounded-lg shadow mb-8">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 class="text-2xl font-bold">Profile Information</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-col md:flex-row gap-8">
+                            <!-- Avatar Section -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-32 h-32 rounded-full bg-green-100 flex items-center justify-center mb-4 border-4 border-green-400">
+                                    <span class="text-4xl font-bold text-green-700"><%= user.username.charAt(0).toUpperCase() %></span>
+                                </div>
+                            </div>
+
+                            <!-- Profile Form -->
+                            <div class="flex-1">
+                                <form action="/profile/edit" method="POST" class="space-y-4">
+                                    <!-- Username -->
+                                    <div>
+                                        <label for="username" class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                                        <input type="text" id="username" name="username" value="<%= user.username %>" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div>
+                                        <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                                        <input type="email" id="email" name="email" value="<%= user.email %>" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                                    </div>
+
+                                    <!-- Phone -->
+                                    <div>
+                                        <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
+                                        <input type="tel" id="phone" name="phone" value="<%= user.phone %>" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    </div>
+
+                                    <!-- Save Button -->
+                                    <div class="flex gap-4 pt-4">
+                                        <button type="submit" class="px-6 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition font-semibold">Save Changes</button>
+                                        <a href="/" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-semibold inline-block">Cancel</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Settings -->
+                <div class="bg-white rounded-lg shadow mb-8">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 class="text-2xl font-bold">Account Settings</h2>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <!-- Account Info -->
+                        <div class="flex justify-between items-center pb-6 border-b border-gray-200">
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Email Address</h3>
+                                <p class="text-sm text-gray-600"><%= user.email %></p>
+                            </div>
+                        </div>
+
+                        <!-- User Stats -->
+                        <div class="space-y-3">
+                            <h3 class="font-semibold text-gray-900">Your Activity</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <p class="text-2xl font-bold text-green-700"><%= user.posts.length %></p>
+                                    <p class="text-sm text-gray-600">Total Posts</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <p class="text-2xl font-bold text-green-700"><%= user.posts.filter(p => p.status === 'PUBLISHED').length %></p>
+                                    <p class="text-sm text-gray-600">Published Posts</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div class="bg-white rounded-lg shadow mb-8">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 class="text-2xl font-bold">Security</h2>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <!-- Change Password -->
+                        <div class="pb-6 border-b border-gray-200">
+                            <h3 class="font-semibold text-gray-900 mb-4">Change Password</h3>
+                            <form action="/profile/edit" method="POST" class="space-y-4 max-w-md">
+                                <input type="hidden" name="username" value="<%= user.username %>">
+                                <input type="hidden" name="email" value="<%= user.email %>">
+                                <input type="hidden" name="phone" value="<%= user.phone %>">
+                                <div>
+                                    <label for="currentPassword" class="block text-sm font-semibold text-gray-700 mb-2">Current Password</label>
+                                    <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter current password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <div>
+                                    <label for="newPassword" class="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
+                                    <input type="password" id="newPassword" name="newPassword" placeholder="Enter new password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <button type="submit" class="px-6 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition font-semibold">Update Password</button>
+                            </form>
+                        </div>
+
+                        <!-- Account Created -->
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">Account Information</h3>
+                            <p class="text-sm text-gray-600">User ID: <%= user.id %></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Posts -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 class="text-2xl font-bold">Your Recent Posts</h2>
+                    </div>
+                    <div class="p-6">
+                        <% if (user.posts.length === 0) { %>
+                            <p class="text-gray-600 text-center py-8">You haven't created any posts yet.</p>
+                            <div class="text-center">
+                                <a href="/posts/create" class="inline-block px-6 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition font-semibold">Create Your First Post</a>
+                            </div>
+                        <% } else { %>
+                            <div class="space-y-4">
+                                <% user.posts.slice(0, 5).forEach(post => { %>
+                                    <div class="border-b border-gray-200 pb-4 last:border-0">
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <h3 class="font-semibold text-gray-900 hover:text-green-700">
+                                                    <a href="/posts/<%= post.id %>"><%= post.title %></a>
+                                                </h3>
+                                                <p class="text-sm text-gray-600 mt-1">
+                                                    <%= new Date(post.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %>
+                                                </p>
+                                            </div>
+                                            <span class="px-3 py-1 text-xs font-semibold rounded-full <%= post.status === 'PUBLISHED' ? 'bg-green-100 text-green-800' : post.status === 'DRAFT' ? 'bg-gray-100 text-gray-800' : 'bg-yellow-100 text-yellow-800' %>">
+                                                <%= post.status %>
+                                            </span>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                            <% if (user.posts.length > 5) { %>
+                                <div class="text-center mt-6">
+                                    <a href="/posts" class="text-green-700 hover:text-green-800 font-semibold">View All Posts →</a>
+                                </div>
+                            <% } %>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

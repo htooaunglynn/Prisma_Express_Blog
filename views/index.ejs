@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsHub - Modern Magazine & Blog Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Merriweather', serif;
+        }
+
+        .text-balance {
+            text-wrap: balance;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900">
+    <!-- Navigation Header -->
+    <nav class="border-b border-gray-200 sticky top-0 z-50 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="text-2xl font-bold text-gray-900">
+                    <span class="text-green-700">News</span>Hub
+                </div>
+                <div class="hidden md:flex gap-8 items-center">
+                    <a href="/" class="text-gray-600 hover:text-gray-900 transition">Home</a>
+                    <!-- <div class="relative group">
+                        <button class="text-gray-600 hover:text-gray-900 transition">Categories ▾</button>
+                        <% if (categories && categories.length > 0) { %>
+                            <div class="absolute hidden group-hover:block bg-white shadow-lg rounded-lg mt-2 py-2 min-w-[200px]">
+                                <% categories.forEach(category => { %>
+                                    <a href="/categories/<%= category.slug %>" class="block px-4 py-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition">
+                                        <%= category.name %> <span class="text-gray-400 text-sm">(<%= category._count.posts %>)</span>
+                                    </a>
+                                <% }) %>
+                            </div>
+                        <% } %>
+                    </div> -->
+                    <% if (userId) { %>
+                        <a href="/posts/create" class="text-gray-600 hover:text-gray-900 transition">Create Post</a>
+                        <a href="/profile/<%= userId %>" class="text-gray-600 hover:text-gray-900 transition">Profile</a>
+                        <a href="/dashboard" class="text-gray-600 hover:text-gray-900 transition">Dashboard</a>
+                        <a href="/auth/logout" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">Logout</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="px-4 py-2 bg-green-700 text-white rounded hover:bg-green-800 transition">Login</a>
+                    <% } %>
+                </div>
+                <button class="md:hidden p-2" onclick="toggleMenu()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gray-900 text-white py-20 px-4">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 text-balance">
+                Discover Amazing Stories
+            </h1>
+            <p class="text-xl text-gray-300 mb-8 text-balance">
+                Your premium source for tech, design, and business insights
+            </p>
+            <div class="flex justify-center gap-4">
+                <input type="text" placeholder="Search articles..." class="w-full md:w-96 px-4 py-3 rounded bg-gray-800 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-700">
+                <button class="px-6 py-3 bg-green-700 text-white rounded hover:bg-green-800 transition font-semibold">Search</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Articles -->
+    <section class="max-w-7xl mx-auto px-4 py-16">
+        <% if (posts && posts.length > 0) { %>
+            <h2 class="text-4xl font-bold mb-8 text-gray-900">Featured Articles</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <% posts.slice(0, 2).forEach(post => { %>
+                    <a href="/posts/<%= post.id %>" class="group cursor-pointer">
+                        <div class="bg-gray-300 h-80 rounded-lg mb-4 overflow-hidden">
+                            <% if (post.featuredImage) { %>
+                                <img src="<%= post.featuredImage %>" alt="<%= post.title %>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <% } else { %>
+                                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-green-400 to-blue-500">
+                                    <span class="text-white text-4xl font-bold"><%= post.title.charAt(0) %></span>
+                                </div>
+                            <% } %>
+                        </div>
+                        <% if (post.category) { %>
+                            <a href="/categories/<%= post.category.id %>" class="text-green-700 font-semibold text-sm uppercase hover:text-green-800">
+                                <%= post.category.name %>
+                            </a>
+                        <% } else { %>
+                            <span class="text-gray-500 font-semibold text-sm uppercase">UNCATEGORIZED</span>
+                        <% } %>
+                        <h3 class="text-2xl font-bold mt-2 group-hover:text-green-700 transition">
+                            <%= post.title %>
+                        </h3>
+                        <p class="text-gray-600 mt-2"><%= post.excerpt || post.content.substring(0, 150) + '...' %></p>
+                        <div class="flex justify-between items-center mt-4 text-sm text-gray-500">
+                            <span>By <%= post.author.username %></span>
+                            <span><%= new Date(post.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
+                        </div>
+                    </a>
+                <% }) %>
+            </div>
+
+            <!-- Recent Articles Grid -->
+            <% if (posts.length > 2) { %>
+                <h2 class="text-3xl font-bold mb-8 text-gray-900">Recent Articles</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <% posts.slice(2).forEach(post => { %>
+                        <a href="/posts/<%= post.id %>" class="group border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition">
+                            <div class="bg-gray-300 h-48 overflow-hidden">
+                                <% if (post.featuredImage) { %>
+                                    <img src="<%= post.featuredImage %>" alt="<%= post.title %>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                <% } else { %>
+                                    <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-400 to-pink-500">
+                                        <span class="text-white text-3xl font-bold"><%= post.title.charAt(0) %></span>
+                                    </div>
+                                <% } %>
+                            </div>
+                            <div class="p-6">
+                                <% if (post.category) { %>
+                                    <a href="/categories/<%= post.category.id %>" class="text-orange-700 font-semibold text-xs uppercase hover:text-orange-800">
+                                        <%= post.category.name %>
+                                    </a>
+                                <% } else { %>
+                                    <span class="text-gray-500 font-semibold text-xs uppercase">UNCATEGORIZED</span>
+                                <% } %>
+                                <h3 class="text-lg font-bold mt-2 line-clamp-2">
+                                    <%= post.title %>
+                                </h3>
+                                <p class="text-gray-600 text-sm mt-2 line-clamp-2"><%= post.excerpt || post.content.substring(0, 100) + '...' %></p>
+                                <div class="flex items-center justify-between mt-4 text-xs text-gray-500">
+                                    <span><%= post.author.username %></span>
+                                    <span><%= new Date(post.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></span>
+                                </div>
+                            </div>
+                        </a>
+                    <% }) %>
+                </div>
+            <% } %>
+        <% } else { %>
+            <div class="text-center py-16">
+                <h2 class="text-3xl font-bold mb-4 text-gray-900">No Articles Yet</h2>
+                <p class="text-gray-600 mb-8">Be the first to create an article!</p>
+                <% if (userId) { %>
+                    <a href="/posts/create" class="px-6 py-3 bg-green-700 text-white rounded hover:bg-green-800 transition font-semibold inline-block">Create Your First Post</a>
+                <% } else { %>
+                    <a href="/auth/register" class="px-6 py-3 bg-green-700 text-white rounded hover:bg-green-800 transition font-semibold inline-block">Sign Up to Get Started</a>
+                <% } %>
+            </div>
+        <% } %>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="bg-gray-900 text-white py-16 px-4 mt-16">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-4">Stay Updated</h2>
+            <p class="text-gray-300 mb-8">Get the latest articles delivered to your inbox every week</p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <input type="email" placeholder="Enter your email" class="flex-1 px-4 py-3 rounded bg-gray-800 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-700">
+                <button class="px-8 py-3 bg-green-700 text-white rounded hover:bg-green-800 transition font-semibold">Subscribe</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h4 class="font-bold text-white mb-4">About</h4>
+                    <p class="text-sm">NewsHub is your premier source for curated content on design, technology, and business.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Recent Posts</h4>
+                    <!-- <ul class="text-sm space-y-2">
+                        <% if (posts && posts.length > 0) { %>
+                            <% posts.slice(0, 5).forEach(post => { %>
+                                <li><a href="/posts/<%= post.id %>" class="hover:text-white transition"><%= post.title.length > 40 ? post.title.substring(0, 40) + '...' : post.title %></a></li>
+                            <% }) %>
+                        <% } else { %>
+                            <li class="text-gray-400">No posts yet</li>
+                        <% } %>
+                    </ul> -->
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Resources</h4>
+                    <ul class="text-sm space-y-2">
+                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Legal</h4>
+                    <ul class="text-sm space-y-2">
+                        <li><a href="#" class="hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-8 text-center text-sm">
+                <p>&copy; 2025 NewsHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            console.log('Menu toggled');
+        }
+    </script>
+</body>
+</html>

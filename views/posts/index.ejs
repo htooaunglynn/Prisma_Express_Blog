@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Posts - NewsHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-900 text-white p-6">
+            <div class="text-2xl font-bold mb-8">
+                <span class="text-green-400">News</span>Hub
+            </div>
+            <nav class="space-y-2">
+                <a href="/posts" class="block px-4 py-2 rounded bg-green-700">My Posts</a>
+                <a href="/posts/create" class="block px-4 py-2 rounded hover:bg-gray-800 transition">Create Post</a>
+                <a href="/" class="block px-4 py-2 rounded hover:bg-gray-800 transition mt-8 border-t border-gray-700 pt-4">Back to Home</a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <!-- Header -->
+            <div class="bg-white border-b border-gray-200 p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold">My Posts</h1>
+                        <p class="text-gray-600 mt-2">Manage your blog posts</p>
+                    </div>
+                    <a href="/posts/create" class="px-6 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition">Create New Post</a>
+                </div>
+            </div>
+
+            <!-- Posts List -->
+            <div class="p-8">
+                <% if (posts.length === 0) { %>
+                    <div class="text-center py-12">
+                        <p class="text-gray-500 text-lg">No posts yet. Create your first post!</p>
+                        <a href="/posts/create" class="inline-block mt-4 px-6 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition">Create Post</a>
+                    </div>
+                <% } else { %>
+                    <div class="grid gap-6">
+                        <% posts.forEach(post => { %>
+                            <div class="bg-white rounded-lg shadow p-6">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex-1">
+                                        <h2 class="text-xl font-bold mb-2"><%= post.title %></h2>
+                                        <% if (post.excerpt) { %>
+                                            <p class="text-gray-600 mb-4"><%= post.excerpt %></p>
+                                        <% } %>
+                                        <div class="flex gap-4 text-sm text-gray-500">
+                                            <span>Status: <span class="font-semibold"><%= post.status %></span></span>
+                                            <span>Views: <%= post.views %></span>
+                                            <span>Created: <%= new Date(post.createdAt).toLocaleDateString() %></span>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 ml-4">
+                                        <a href="/posts/<%= post.id %>" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">View</a>
+                                        <a href="/posts/edit/<%= post.id %>" class="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition">Edit</a>
+                                        <form action="/posts/delete/<%= post.id %>" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this post?')">
+                                            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

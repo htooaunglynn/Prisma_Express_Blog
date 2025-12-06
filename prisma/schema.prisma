@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int        @id @default(autoincrement())
+  username         String
+  email            String     @unique
+  password         String
+  phone            String
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  categories       Category[]
+  posts            Post[]
+}
+
+model Post {
+  id              Int        @id @default(autoincrement())
+  title           String
+  content         String
+  authorId        Int
+  createdAt       DateTime   @default(now())
+  categoryId      Int?
+  excerpt         String?
+  featuredImage   String?
+  metaDescription String?
+  publishDate     DateTime?
+  status          PostStatus @default(DRAFT)
+  updatedAt       DateTime   @updatedAt
+  views           Int        @default(0)
+  author          User       @relation(fields: [authorId], references: [id])
+  category        Category?  @relation(fields: [categoryId], references: [id])
+
+  @@index([status])
+  @@index([publishDate])
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  authorId    Int
+  createdAt   DateTime @default(now())
+  author      User     @relation(fields: [authorId], references: [id])
+  posts       Post[]
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  SCHEDULED
+}

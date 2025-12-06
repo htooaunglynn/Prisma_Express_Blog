@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - NewsHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Merriweather', serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-900 text-white p-6">
+            <div class="text-2xl font-bold mb-8">
+                <span class="text-green-400">News</span>Hub
+            </div>
+            <nav class="space-y-2">
+                <a href="/dashboard" class="block px-4 py-2 rounded hover:bg-gray-800 transition">Dashboard</a>
+                <a href="/posts" class="block px-4 py-2 rounded hover:bg-gray-800 transition">My Posts</a>
+                <a href="/dashboard/categories" class="block px-4 py-2 rounded hover:bg-gray-800 transition">Categories</a>
+                <a href="/dashboard/tags" class="block px-4 py-2 rounded hover:bg-gray-800 transition">Tags</a>
+                <a href="/dashboard/users" class="block px-4 py-2 rounded bg-green-700">Users</a>
+                <a href="/" class="block px-4 py-2 rounded hover:bg-gray-800 transition mt-8 border-t border-gray-700 pt-4">Back to Home</a>
+                <a href="/auth/logout" class="block px-4 py-2 rounded hover:bg-red-700 transition text-red-400">Logout</a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <!-- Header -->
+            <div class="bg-white border-b border-gray-200 p-6">
+                <h1 class="text-3xl font-bold">User Management</h1>
+            </div>
+
+            <!-- Content -->
+            <div class="p-8">
+                <!-- Stats -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-gray-600 text-sm font-semibold mb-2">Total Users</h3>
+                        <p class="text-4xl font-bold"><%= users.length %></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-gray-600 text-sm font-semibold mb-2">Total Posts</h3>
+                        <p class="text-4xl font-bold"><%= users.reduce((sum, user) => sum + user._count.posts, 0) %></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-gray-600 text-sm font-semibold mb-2">Avg Posts/User</h3>
+                        <p class="text-4xl font-bold"><%= users.length > 0 ? (users.reduce((sum, user) => sum + user._count.posts, 0) / users.length).toFixed(1) : 0 %></p>
+                    </div>
+                </div>
+
+                <!-- User Management -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-2xl font-bold">All Users</h2>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold">ID</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold">Username</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold">Email</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold">Phone</th>
+                                    <th class="px-6 py-3 text-left text-sm font-semibold">Posts</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (users.length === 0) { %>
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                            No users found.
+                                        </td>
+                                    </tr>
+                                <% } else { %>
+                                    <% users.forEach(user => { %>
+                                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                            <td class="px-6 py-4"><%= user.id %></td>
+                                            <td class="px-6 py-4 font-medium"><%= user.username %></td>
+                                            <td class="px-6 py-4"><%= user.email %></td>
+                                            <td class="px-6 py-4"><%= user.phone %></td>
+                                            <td class="px-6 py-4">
+                                                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm">
+                                                    <%= user._count.posts %> posts
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
